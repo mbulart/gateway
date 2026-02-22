@@ -1,0 +1,38 @@
+# =============================================================================
+# Service systemd pour l'API Gateway - UAT
+# =============================================================================
+# 1. Adapter les chemins ci-dessous selon ton déploiement
+# 2. Copier : sudo cp gateway.service /etc/systemd/system/
+# 3. Recharger : sudo systemctl daemon-reload
+# 4. Activer au démarrage : sudo systemctl enable gateway
+# 5. Démarrer : sudo systemctl start gateway
+# 6. Statut : sudo systemctl status gateway
+# =============================================================================
+
+[Unit]
+Description=API Gateway - Plateforme invitations digitales
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+
+# Chemin du JAR (adapter selon ton déploiement)
+WorkingDirectory=/var/www/libala
+ExecStart=/usr/bin/java -jar /var/www/libala/gateway.jar --spring.profiles.active=uat
+
+# Mémoire
+Environment="JAVA_OPTS=-Xmx512m -Xms256m"
+
+# Redémarrage automatique en cas de crash
+Restart=on-failure
+RestartSec=10
+
+# Logs
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gateway
+
+[Install]
+WantedBy=multi-user.target
